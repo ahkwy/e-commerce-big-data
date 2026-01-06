@@ -7,6 +7,7 @@ import plotly.graph_objects as go
 from datetime import datetime
 import os
 import warnings
+from src.auth.auth_manager import AuthManager
 
 warnings.filterwarnings('ignore')
 
@@ -75,6 +76,23 @@ st.markdown("""
     #MainMenu {visibility: hidden;}
     header {visibility: hidden;}
     footer {visibility: hidden;}
+    /* 用户信息样式 */
+    .user-info {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+    .user-name {
+        font-size: 1.2rem;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    .user-role {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -677,36 +695,49 @@ def create_profit_analysis(sales_data):
         st.info("销售数据暂不可用")
 
 
-def main():
-    """主函数"""
-    # 初始化session_state
+def display_dashboard():
+    """显示主仪表板"""
+    # 初始化session_state - 修改为默认空值
     if 'selected_years' not in st.session_state:
-        st.session_state.selected_years = [2022, 2023, 2024]
+        st.session_state.selected_years = []  # 默认不选择任何年份
     if 'selected_regions' not in st.session_state:
-        st.session_state.selected_regions = ["华东", "华北", "华南"]
+        st.session_state.selected_regions = []  # 默认不选择任何地区
     if 'last_filter' not in st.session_state:
         st.session_state.last_filter = ""
 
     # 侧边栏
     with st.sidebar:
+        # 显示用户信息
+        if st.session_state.user_info:
+            st.markdown("""
+            <div class="user-info">
+                <div class="user-name">👤 {}</div>
+                <div class="user-role">💼 {}</div>
+            </div>
+            """.format(
+                st.session_state.user_info.get('full_name') or st.session_state.user_info.get('username'),
+                '管理员' if st.session_state.user_info.get('role') == 'admin' else '普通用户'
+            ), unsafe_allow_html=True)
+
+        st.markdown("---")
         st.title("⚙️ 控制面板")
 
         st.markdown("---")
         st.subheader("数据筛选")
 
-        # 年份筛选
+        # 年份筛选 - 默认不选择任何年份
         selected_years = st.multiselect(
             "选择年份",
             options=[2021, 2022, 2023, 2024],
-            default=st.session_state.selected_years,
+            default=[],  # 修改为空列表，不默认选择任何年份
             key="year_filter"
         )
 
-        # 地区筛选
+        # 地区筛选 - 默认不选择任何地区
         selected_regions = st.multiselect(
             "选择地区",
             options=["华东", "华北", "华南", "华中", "西南", "西北", "东北"],
-            default=st.session_state.selected_regions,
+            default=[],  # 修改为空列表，不默认选择任何地区
             key="region_filter"
         )
 
@@ -722,16 +753,16 @@ def main():
         st.markdown("---")
         st.subheader("仪表板控制")
 
-        # 显示筛选信息
+        # 显示筛选信息 - 修改提示文字
         if selected_years:
             st.info(f"📅 年份筛选: {', '.join(map(str, selected_years))}")
         else:
-            st.warning("📅 未选择年份，显示全部年份")
+            st.info("📅 显示全部年份")
 
         if selected_regions:
             st.info(f"🗺️ 地区筛选: {', '.join(selected_regions)}")
         else:
-            st.warning("🗺️ 未选择地区，显示全部地区")
+            st.info("🗺️ 显示全部地区")
 
         st.markdown("---")
         st.info(f"最后更新: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
@@ -743,12 +774,7 @@ def main():
                 st.cache_data.clear()
                 st.rerun()
 
-        with col2:
-            # 重置筛选按钮
-            if st.button("🔄 重置筛选"):
-                st.session_state.selected_years = [2022, 2023, 2024]
-                st.session_state.selected_regions = ["华东", "华北", "华南"]
-                st.rerun()
+
 
     # 加载数据
     data = load_data()
@@ -819,7 +845,39 @@ def main():
         """)
 
     st.markdown("---")
-    st.caption("© 2024 电商销售分析系统 | 基于Spark大数据分析")
+    st.caption("© 2026 电商销售分析系统 | 基于Spark大数据分析")
+
+
+def main():
+    """主函数"""
+    # 初始化认证管理器
+    auth = AuthManager()
+
+    # 检查用户是否已登录
+    if not st.session_state.authenticated:
+        # 显示登录页面
+        auth.show_login_page()
+        return
+
+    # 用户已登录，显示用户中心和菜单
+    menu_option = auth.show_user_profile()
+
+    # 根据菜单选项显示不同页面
+    if menu_option == "仪表板":
+        # 显示主仪表板
+        display_dashboard()
+
+    elif menu_option == "我的资料":
+        auth.show_profile_page()
+
+    elif menu_option == "修改密码":
+        auth.show_change_password_page()
+
+    elif menu_option == "活动日志":
+        auth.show_activity_log_page()
+
+    elif menu_option == "系统信息":
+        auth.show_system_info_page()
 
 
 if __name__ == "__main__":
