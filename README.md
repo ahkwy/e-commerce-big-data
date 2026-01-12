@@ -247,14 +247,15 @@ Fork 项目
 📞 支持
 如有问题，请通过以下方式联系：
 
-邮箱：support@ecommerce.com
+邮箱：1608003988@@qq.com
 
-电话：400-123-4567
+电话：15060759756
 
-项目Issues：提交GitHub Issue
+gitee:https://gitee.com/ahkwy/e-commerce-big-data.git
+github：https://github.com/ahkwy/e-commerce-big-data.git
 
 🎉 开始使用
-现在您已经了解了系统的全部功能，可以开始探索数据洞察了！
+现在您已经了解了系统的全部功能，可以开始探索数据洞察了！1
 
 立即开始：
 

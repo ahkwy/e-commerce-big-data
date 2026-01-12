@@ -36,8 +36,10 @@ def main():
                 print(f"✓ 已创建目录: {dir_path}")
 
     # 检查依赖
+    # run_ecommerce_system.py (修改依赖检查部分)
+    # 检查依赖
     print("\n检查依赖包...")
-    required_packages = ['streamlit', 'pandas', 'plotly', 'numpy', 'sqlite3']
+    required_packages = ['streamlit', 'pandas', 'plotly', 'numpy', 'sqlite3', 'psutil', 'openpyxl']
 
     for package in required_packages:
         if package == 'sqlite3':
@@ -56,7 +58,6 @@ def main():
                 if install == 'y':
                     subprocess.run([sys.executable, "-m", "pip", "install", package])
                     print(f"✓ {package} 安装完成")
-
     print("\n" + "=" * 60)
     print("系统功能:")
     print("1. 🔐 用户登录/注册系统")

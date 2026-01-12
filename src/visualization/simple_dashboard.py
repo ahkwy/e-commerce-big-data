@@ -73,8 +73,7 @@ st.markdown("""
         background-color: #1565c0;
     }
     /* 隐藏Streamlit的菜单和部署按钮 */
-    #MainMenu {visibility: hidden;}
-    header {visibility: hidden;}
+    #MainMenu {visibility: hidden;}1
     footer {visibility: hidden;}
     /* 用户信息样式 */
     .user-info {
@@ -879,6 +878,63 @@ def main():
     elif menu_option == "系统信息":
         auth.show_system_info_page()
 
+
+def get_real_system_resources():
+    """获取真实的系统资源信息"""
+    try:
+        import psutil
+        import platform
+
+        resources = {
+            'cpu_percent': psutil.cpu_percent(interval=1),
+            'memory_percent': psutil.virtual_memory().percent,
+            'disk_percent': psutil.disk_usage('/').percent,
+            'cpu_count': psutil.cpu_count(),
+            'memory_total': psutil.virtual_memory().total / (1024 ** 3),  # GB
+            'memory_available': psutil.virtual_memory().available / (1024 ** 3),  # GB
+            'disk_total': psutil.disk_usage('/').total / (1024 ** 3),  # GB
+            'disk_free': psutil.disk_usage('/').free / (1024 ** 3),  # GB
+            'platform': platform.platform(),
+            'python_version': platform.python_version()
+        }
+        return resources
+    except ImportError:
+        # psutil未安装
+        return None
+    except Exception as e:
+        print(f"获取系统资源失败: {e}")
+        return None
+
+
+# 在需要显示系统资源的地方调用这个函数
+def display_system_resources():
+    """显示系统资源"""
+    resources = get_real_system_resources()
+
+    if resources:
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+            st.metric("CPU使用率", f"{resources['cpu_percent']:.1f}%")
+            st.caption(f"{resources['cpu_count']} 核心")
+
+        with col2:
+            st.metric("内存使用率", f"{resources['memory_percent']:.1f}%")
+            st.caption(f"{resources['memory_available']:.1f}GB / {resources['memory_total']:.1f}GB")
+
+        with col3:
+            st.metric("磁盘使用率", f"{resources['disk_percent']:.1f}%")
+            st.caption(f"{resources['disk_free']:.1f}GB / {resources['disk_total']:.1f}GB")
+    else:
+        # 备选方案：显示模拟数据
+        st.warning("无法获取真实系统资源，显示模拟数据")
+        col1, col2, col3 = st.columns(3)
+        with col1:
+            st.metric("CPU使用率", "45.2%")
+        with col2:
+            st.metric("内存使用率", "62.8%")
+        with col3:
+            st.metric("磁盘使用率", "38.5%")
 
 if __name__ == "__main__":
     # 运行主函数
