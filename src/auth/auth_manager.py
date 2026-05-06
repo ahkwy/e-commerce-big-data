@@ -1,15 +1,21 @@
 # src/auth/auth_manager.py
 import streamlit as st
-from src.models.user_model import user_db
 from datetime import datetime, timedelta
 import pandas as pd
 import sqlite3
 import os
-import psutil
 import sys
+import psutil
 import platform
 import json
 import plotly.graph_objects as go
+
+_project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if _project_root not in sys.path:
+    sys.path.insert(0, _project_root)
+
+from src.models.user_model import user_db
+from src.config import DATA_DIR, RESULTS_DIR, PROJECT_ROOT
 
 
 class AuthManager:
@@ -81,110 +87,150 @@ class AuthManager:
         """显示登录页面"""
         st.markdown("""
         <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        * { font-family: 'Inter', sans-serif; }
+
         .login-container {
-            max-width: 400px;
-            margin: 100px auto;
-            padding: 20px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-radius: 15px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 460px;
+            margin: 60px auto;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 24px;
+            padding: 40px 32px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.1);
         }
-        .login-header {
+
+        .login-title {
             text-align: center;
-            color: white;
-            margin-bottom: 30px;
-            font-size: 2rem;
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+            letter-spacing: -0.5px;
         }
-        .login-subheader {
+        .login-subtitle {
             text-align: center;
-            color: rgba(255,255,255,0.8);
-            margin-bottom: 40px;
-            font-size: 1.1rem;
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 24px;
         }
-        .login-form {
-            background: white;
-            padding: 40px 30px;
-            border-radius: 10px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-        }
-        .login-btn {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            padding: 15px;
-            width: 100%;
-            border-radius: 8px;
-            font-weight: bold;
-            font-size: 1.1rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin-top: 20px;
-        }
-        .login-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-        }
+
         .login-tabs {
             display: flex;
-            margin-bottom: 30px;
-            border-radius: 8px;
-            overflow: hidden;
-            background: rgba(255,255,255,0.1);
+            background: rgba(0,0,0,0.03);
+            border-radius: 14px;
+            padding: 4px;
+            margin-bottom: 24px;
         }
         .login-tab {
             flex: 1;
             text-align: center;
-            padding: 15px;
-            color: white;
-            cursor: pointer;
+            padding: 10px;
+            border-radius: 11px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #6c757d;
             transition: all 0.3s ease;
         }
         .login-tab.active {
-            background: white;
+            background: rgba(102, 126, 234, 0.15);
             color: #667eea;
-            font-weight: bold;
         }
-        .login-tab:hover {
-            background: rgba(255,255,255,0.2);
+
+        .login-form-container h3 {
+            color: #1a1a2e;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 20px;
         }
-        .forgot-link {
-            text-align: center;
-            margin-top: 20px;
-            color: #667eea;
-            cursor: pointer;
+        .login-form-container .stTextInput input {
+            background: white !important;
+            border: 1px solid rgba(0,0,0,0.12) !important;
+            border-radius: 12px !important;
+            color: #1a1a2e !important;
+            padding: 12px 16px !important;
+            font-size: 0.9rem !important;
         }
-        .forgot-link:hover {
-            text-decoration: underline;
+        .login-form-container .stTextInput input:focus {
+            border-color: #667eea !important;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.15) !important;
+        }
+        .login-form-container .stTextInput label {
+            color: #495057 !important;
+            font-weight: 500 !important;
+        }
+        .login-form-container .stCheckbox label {
+            color: #6c757d !important;
+        }
+
+        .stButton > button {
+            background: linear-gradient(135deg, #667eea, #764ba2) !important;
+            border: none !important;
+            border-radius: 12px !important;
+            padding: 12px 20px !important;
+            font-weight: 600 !important;
+            color: white !important;
+            transition: all 0.3s ease !important;
+        }
+        .stButton > button:hover {
+            transform: translateY(-2px) !important;
+        }
+        </style>
+        """, unsafe_allow_html=True)
+
+        # 设置全局背景
+        st.markdown("""
+        <style>
+        .stApp {
+            background: linear-gradient(135deg, #f0f2f6 0%, #e8ecf1 50%, #f0f2f6 100%);
         }
         </style>
         """, unsafe_allow_html=True)
 
         st.markdown('<div class="login-container">', unsafe_allow_html=True)
-        st.markdown('<h1 class="login-header">🔐 电商数据分析平台</h1>', unsafe_allow_html=True)
-        st.markdown('<p class="login-subheader">基于Spark的大数据分析与可视化系统</p>', unsafe_allow_html=True)
 
-        # 登录/注册切换标签
-        st.markdown('<div class="login-tabs">', unsafe_allow_html=True)
+        st.markdown("""
+        <div style="text-align:center; font-size:3rem; margin-bottom:8px;">📊</div>
+        <div class="login-title">电商数据分析平台</div>
+        <div class="login-subtitle">基于 Spark 的大数据分析与可视化系统</div>
+        """, unsafe_allow_html=True)
+
+        # 登录/注册切换
+        is_login = st.session_state.login_page == 'login'
         col1, col2 = st.columns(2)
-
         with col1:
-            if st.button("🔑 登录", use_container_width=True, key="login_tab_btn"):
+            if st.button("🔑 登录", use_container_width=True, key="login_tab_btn",
+                         type="primary" if is_login else "secondary"):
                 st.session_state.login_page = 'login'
                 st.rerun()
-
         with col2:
-            if st.button("📝 注册", use_container_width=True, key="register_tab_btn"):
+            if st.button("📝 注册", use_container_width=True, key="register_tab_btn",
+                         type="primary" if not is_login else "secondary"):
                 st.session_state.login_page = 'register'
                 st.rerun()
 
-        st.markdown("</div>", unsafe_allow_html=True)
-
-        st.markdown('<div class="login-form">', unsafe_allow_html=True)
+        st.markdown('<div class="login-form-container">', unsafe_allow_html=True)
 
         if st.session_state.login_page == 'login':
             self.show_login_form()
         else:
             self.show_register_form()
+
+        st.markdown("</div>", unsafe_allow_html=True)
+
+        # 测试账户信息
+        with st.expander("📋 测试账户信息", expanded=True):
+            col1, col2 = st.columns(2)
+            with col1:
+                st.markdown("**👑 管理员**")
+                st.code("admin / admin123")
+            with col2:
+                st.markdown("**👤 普通用户**")
+                st.code("user / user123")
 
         st.markdown("</div>", unsafe_allow_html=True)
 
@@ -826,7 +872,7 @@ Streamlit版本: {st.__version__}
 
     def check_data_files(self):
         """检查数据文件状态"""
-        data_dir = 'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data'
+        data_dir = DATA_DIR
         if os.path.exists(data_dir):
             files = []
             for root, dirs, file_list in os.walk(data_dir):
@@ -869,7 +915,7 @@ Streamlit版本: {st.__version__}
 
     def load_system_settings(self):
         """加载系统设置"""
-        settings_file = 'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/system_settings.json'
+        settings_file = os.path.join(DATA_DIR, 'system_settings.json')
         default_settings = self.get_default_settings()
 
         try:
@@ -883,7 +929,7 @@ Streamlit版本: {st.__version__}
 
     def save_system_settings(self, settings):
         """保存系统设置"""
-        settings_file = 'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/system_settings.json'
+        settings_file = os.path.join(DATA_DIR, 'system_settings.json')
 
         try:
             os.makedirs(os.path.dirname(settings_file), exist_ok=True)
@@ -959,7 +1005,7 @@ Streamlit版本: {st.__version__}
 
         try:
             # 检查结果目录
-            results_dir = 'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/results'
+            results_dir = os.path.join(DATA_DIR, 'results')
             if os.path.exists(results_dir):
                 total_size = 0
                 for file in os.listdir(results_dir):
@@ -1004,8 +1050,8 @@ Streamlit版本: {st.__version__}
     def clean_temp_files(self):
         """清理临时文件"""
         temp_dirs = [
-            'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/temp',
-            'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/temp'
+            os.path.join(PROJECT_ROOT, 'temp'),
+            os.path.join(DATA_DIR, 'temp')
         ]
 
         cleaned_size = 0
@@ -1024,7 +1070,7 @@ Streamlit版本: {st.__version__}
 
     def backup_system_data(self):
         """备份系统数据"""
-        backup_dir = 'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/backup'
+        backup_dir = os.path.join(PROJECT_ROOT, 'backup')
         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
         backup_path = os.path.join(backup_dir, f'backup_{timestamp}.zip')
 
@@ -1038,8 +1084,8 @@ Streamlit版本: {st.__version__}
 
             important_files = [
                 user_db.db_path,
-                'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/processed/sales_data_cleaned.csv',
-                'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/results'
+                os.path.join(DATA_DIR, 'processed', 'sales_data_cleaned.csv'),
+                os.path.join(DATA_DIR, 'results')
             ]
 
             # 创建临时备份目录
@@ -1068,7 +1114,7 @@ Streamlit版本: {st.__version__}
     def list_data_files(self):
         """列出数据文件"""
         data_files = []
-        data_dir = 'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data'
+        data_dir = str(DATA_DIR)
 
         if os.path.exists(data_dir):
             for root, dirs, files in os.walk(data_dir):
@@ -1197,7 +1243,7 @@ Streamlit版本: {st.__version__}
     def get_report_count(self):
         """获取报告数量"""
         import os
-        results_dir = 'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/results'
+        results_dir = os.path.join(DATA_DIR, 'results')
         if os.path.exists(results_dir):
             files = [f for f in os.listdir(results_dir) if f.endswith('.csv') or f.endswith('.json')]
             return len(files)

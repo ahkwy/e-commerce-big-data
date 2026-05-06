@@ -3,6 +3,7 @@ import pandas as pd
 import numpy as np
 import os
 import json
+from src.config import RAW_EXCEL, PROCESSED_CSV, RESULTS_DIR, DATA_SUMMARY_JSON
 
 
 class DataLoader:
@@ -44,8 +45,9 @@ class DataLoader:
             print(f"加载数据时出错: {str(e)}")
             return None
 
-    def generate_data_summary(self, df, output_path='C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/results/data_summary.json'):
+    def generate_data_summary(self, df, output_path=None):
         """生成数据摘要"""
+        output_path = str(output_path or DATA_SUMMARY_JSON)
         if df is None:
             print("无法生成摘要：数据为空")
             return
@@ -107,8 +109,9 @@ class DataLoader:
 
         return summary
 
-    def save_processed_data(self, df, output_path='C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/processed/sales_data_processed.csv'):
+    def save_processed_data(self, df, output_path=None):
         """保存处理后的数据"""
+        output_path = str(output_path or PROCESSED_CSV)
         if df is None:
             print("无法保存数据：数据为空")
             return
@@ -128,7 +131,7 @@ def main():
     print("=== 电商销售数据加载器 ===")
 
     # 数据文件路径
-    data_path = 'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/raw/商城详细销售数据.xlsx'
+    data_path = str(RAW_EXCEL)
     print(f"【调试】待加载的原始文件路径: {data_path}")
     print(f"【调试】文件是否存在: {os.path.exists(data_path)}")  # 关键：检查文件是否真的存在
 

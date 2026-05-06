@@ -10,18 +10,13 @@ def main():
     print("电商销售分析完整系统")
     print("=" * 60)
 
-    # 项目根目录
-    project_root = r"C:\Users\xyh\PycharmProjects\e-commerce-big-data"
+    # 项目根目录 - 自动检测
+    project_root = os.path.dirname(os.path.abspath(__file__))
 
     # 切换到项目根目录
     print(f"切换到项目目录: {project_root}")
-    try:
-        os.chdir(project_root)
-        print("✓ 目录切换成功")
-    except Exception as e:
-        print(f"✗ 目录切换失败: {e}")
-        print(f"请手动切换到: {project_root}")
-        return
+    os.chdir(project_root)
+    print("✓ 目录切换成功")
 
     # 检查目录结构
     print("\n检查项目结构...")

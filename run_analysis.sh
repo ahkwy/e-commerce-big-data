@@ -31,13 +31,12 @@ pip install -r requirements.txt > logs/install.log 2>&1
 # 生成示例数据（如果不存在）
 echo "5. 准备数据..."
 if [ ! -f "data/raw/商城详细销售数据.xlsx" ]; then
-    echo "  生成示例数据..."
-    python src/crawler/generate_sample_excel.py > logs/data_generation.log 2>&1
+    echo "  注意：请将原始数据文件 商城详细销售数据.xlsx 放入 data/raw/ 目录"
+    echo "  或运行数据模拟器生成测试数据..."
+    python src/crawler/data_simulator.py
 fi
 
-# 数据模拟
-echo "6. 生成扩展数据..."
-python src/crawler/data_simulator.py > logs/data_simulation.log 2>&1
+# 数据预处理
 
 # 数据预处理
 echo "7. 数据预处理..."

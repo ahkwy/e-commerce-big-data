@@ -5,6 +5,10 @@ import os
 import json
 from datetime import datetime, timedelta
 import warnings
+from src.config import (CLEANED_CSV, RAW_EXCEL, PROCESSED_DIR,
+                        RESULTS_DIR, RFM_ANALYSIS_CSV,
+                        SEGMENT_COUNTS_CSV, RFM_REPORT_JSON,
+                        RFM_SUMMARY_TXT, DATA_DIR)
 
 warnings.filterwarnings('ignore')
 
@@ -18,9 +22,8 @@ class RFMAnalysisPandas:
         """使用Pandas加载数据"""
         print("\n=== 加载数据 ===")
 
-        # 定义可能的文件路径
-        csv_path = 'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/processed/sales_data_cleaned.csv'
-        excel_path = 'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/raw/商城详细销售数据.xlsx'
+        csv_path = str(CLEANED_CSV)
+        excel_path = str(RAW_EXCEL)
 
         try:
             if os.path.exists(csv_path):
@@ -93,8 +96,8 @@ class RFMAnalysisPandas:
         df = pd.DataFrame(data)
 
         # 保存测试数据
-        test_csv_path = 'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/test_sales_data.csv'
-        os.makedirs(os.path.dirname(test_csv_path), exist_ok=True)
+        test_csv_path = PROCESSED_DIR / 'test_sales_data.csv'
+        PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
         df.to_csv(test_csv_path, index=False, encoding='utf-8-sig')
         print(f"测试数据已保存: {test_csv_path}")
 
@@ -369,18 +372,16 @@ class RFMAnalysisPandas:
         print("\n=== 保存分析结果 ===")
 
         try:
-            results_dir = 'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/results'
-            os.makedirs(results_dir, exist_ok=True)
+            results_dir = RESULTS_DIR
+            results_dir.mkdir(parents=True, exist_ok=True)
 
             # 1. 保存RFM详细数据
-            rfm_path = os.path.join(results_dir, 'rfm_analysis.csv')
-            segmented.to_csv(rfm_path, index=False, encoding='utf-8-sig')
-            print(f"✓ RFM详细数据已保存: {rfm_path}")
+            segmented.to_csv(RFM_ANALYSIS_CSV, index=False, encoding='utf-8-sig')
+            print(f"✓ RFM详细数据已保存: {RFM_ANALYSIS_CSV}")
 
             # 2. 保存分群统计
-            segment_counts_path = os.path.join(results_dir, 'segment_counts.csv')
-            segment_counts.to_csv(segment_counts_path, encoding='utf-8-sig')
-            print(f"✓ 分群统计已保存: {segment_counts_path}")
+            segment_counts.to_csv(SEGMENT_COUNTS_CSV, encoding='utf-8-sig')
+            print(f"✓ 分群统计已保存: {SEGMENT_COUNTS_CSV}")
 
             # 3. 生成并保存分析报告
             self.save_analysis_report(segmented, segment_counts, insights, results_dir)
@@ -427,15 +428,13 @@ class RFMAnalysisPandas:
             }
 
         # 保存JSON报告
-        report_path = os.path.join(results_dir, 'rfm_report.json')
-        with open(report_path, 'w', encoding='utf-8') as f:
+        with open(RFM_REPORT_JSON, 'w', encoding='utf-8') as f:
             json.dump(report, f, ensure_ascii=False, indent=2)
 
-        print(f"✓ 分析报告已保存: {report_path}")
+        print(f"✓ 分析报告已保存: {RFM_REPORT_JSON}")
 
         # 保存文本报告
-        txt_report_path = os.path.join(results_dir, 'rfm_summary.txt')
-        with open(txt_report_path, 'w', encoding='utf-8') as f:
+        with open(RFM_SUMMARY_TXT, 'w', encoding='utf-8') as f:
             f.write("=" * 60 + "\n")
             f.write("RFM客户价值分析报告\n")
             f.write("=" * 60 + "\n\n")
@@ -455,7 +454,7 @@ class RFMAnalysisPandas:
             for rec in report['recommendations']:
                 f.write(f"  • {rec}\n")
 
-        print(f"✓ 文本摘要已保存: {txt_report_path}")
+        print(f"✓ 文本摘要已保存: {RFM_SUMMARY_TXT}")
 
     def generate_visual_summary(self, segmented, segment_counts, results_dir):
         """生成可视化摘要（可选）"""
@@ -497,7 +496,7 @@ class RFMAnalysisPandas:
             plt.tight_layout()
 
             # 保存图表
-            chart_path = os.path.join(results_dir, 'rfm_analysis_chart.png')
+            chart_path = results_dir / 'rfm_analysis_chart.png'
             plt.savefig(chart_path, dpi=300, bbox_inches='tight')
             plt.close()
 
@@ -584,15 +583,13 @@ def main():
         print("\n✅ 分析完成! 生成的文件:")
 
         # 列出生成的文件
-        results_dir = 'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/results'
-        if os.path.exists(results_dir):
-            files = [f for f in os.listdir(results_dir) if f.startswith('rfm') or f.startswith('segment')]
-            for file in sorted(files):
-                file_path = os.path.join(results_dir, file)
-                size = os.path.getsize(file_path)
-                print(f"  📄 {file} ({size:,} bytes)")
+        if RESULTS_DIR.exists():
+            files = [f for f in RESULTS_DIR.iterdir() if f.name.startswith('rfm') or f.name.startswith('segment')]
+            for f in sorted(files):
+                size = f.stat().st_size
+                print(f"  📄 {f.name} ({size:,} bytes)")
 
-        print(f"\n📁 结果目录: {results_dir}")
+        print(f"\n📁 结果目录: {RESULTS_DIR}")
     else:
         print("\n❌ 分析失败")
 

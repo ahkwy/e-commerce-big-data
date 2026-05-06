@@ -2,12 +2,15 @@
 import pandas as pd
 import numpy as np
 from datetime import datetime
+import json
 import os
+from src.config import (PROCESSED_CSV, CLEANED_CSV, CLEANED_PARQUET,
+                        RESULTS_DIR, DATA_QUALITY_REPORT_JSON)
 
 
 class DataPreprocessor:
-    def __init__(self, data_path='C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/processed/sales_data_processed.csv'):
-        self.data_path = data_path
+    def __init__(self, data_path=None):
+        self.data_path = str(data_path or PROCESSED_CSV)
         self.df = None
 
     def load_data(self):
@@ -69,9 +72,10 @@ class DataPreprocessor:
         print("衍生特征添加完成")
         return self.df
 
-    def save_cleaned_data(self, output_csv='C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/processed/sales_data_cleaned.csv',
-                          output_parquet='C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/processed/sales_data_cleaned.parquet'):
+    def save_cleaned_data(self, output_csv=None, output_parquet=None):
         """保存清洗后的数据"""
+        output_csv = str(output_csv or CLEANED_CSV)
+        output_parquet = str(output_parquet or CLEANED_PARQUET)
         print("保存清洗后的数据...")
 
         # 确保目录存在
@@ -118,14 +122,11 @@ class DataPreprocessor:
             '品类分布': self.df['类别'].value_counts().to_dict()
         }
 
-        # 保存报告
-        import json
-        report_path = 'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/results/data_quality_report.json'
-
-        with open(report_path, 'w', encoding='utf-8') as f:
+        RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+        with open(DATA_QUALITY_REPORT_JSON, 'w', encoding='utf-8') as f:
             json.dump(report, f, ensure_ascii=False, indent=2)
 
-        print(f"数据质量报告已保存: {report_path}")
+        print(f"数据质量报告已保存: {DATA_QUALITY_REPORT_JSON}")
 
         # 打印报告摘要
         print("\n=== 数据质量报告摘要 ===")

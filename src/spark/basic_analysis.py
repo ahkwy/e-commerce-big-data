@@ -4,6 +4,10 @@ from pyspark.sql.functions import *
 from pyspark.sql.window import Window
 import os
 import pandas as pd
+from src.config import (CLEANED_CSV, RAW_EXCEL, RESULTS_DIR,
+                        KPIS_CSV, YEARLY_TREND_CSV, MONTHLY_TREND_CSV,
+                        REGION_ANALYSIS_CSV, CATEGORY_ANALYSIS_CSV,
+                        CUSTOMER_ANALYSIS_CSV, SHIPPING_ANALYSIS_CSV)
 
 
 class BasicSalesAnalysis:
@@ -26,8 +30,8 @@ class BasicSalesAnalysis:
         print("\n=== 加载数据 ===")
 
         # 优先尝试CSV格式
-        csv_path = 'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/processed/sales_data_cleaned.csv'
-        excel_path = 'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/raw/商城详细销售数据.xlsx'
+        csv_path = str(CLEANED_CSV)
+        excel_path = str(RAW_EXCEL)
 
         if os.path.exists(csv_path):
             print(f"加载CSV文件: {csv_path}")
@@ -178,10 +182,9 @@ class BasicSalesAnalysis:
         # 转换为Pandas并保存
         try:
             kpis_pd = kpis.toPandas()
-            os.makedirs('C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/results', exist_ok=True)
-            kpis_pd.to_csv('C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/results/kpis.csv',
-                           index=False, encoding='utf-8-sig')
-            print("KPI结果已保存至: C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/results/kpis.csv")
+            RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+            kpis_pd.to_csv(KPIS_CSV, index=False, encoding='utf-8-sig')
+            print(f"KPI结果已保存至: {KPIS_CSV}")
         except Exception as e:
             print(f"保存KPI结果失败: {str(e)}")
 
@@ -226,12 +229,8 @@ class BasicSalesAnalysis:
             monthly_trend.show()
 
             # 保存趋势结果
-            yearly_trend.toPandas().to_csv(
-                'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/results/yearly_trend.csv',
-                index=False, encoding='utf-8-sig')
-            monthly_trend.toPandas().to_csv(
-                'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/results/monthly_trend.csv',
-                index=False, encoding='utf-8-sig')
+            yearly_trend.toPandas().to_csv(YEARLY_TREND_CSV, index=False, encoding='utf-8-sig')
+            monthly_trend.toPandas().to_csv(MONTHLY_TREND_CSV, index=False, encoding='utf-8-sig')
 
             print("趋势分析结果已保存")
 
@@ -271,9 +270,7 @@ class BasicSalesAnalysis:
 
         # 保存结果
         try:
-            region_analysis.toPandas().to_csv(
-                'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/results/region_analysis.csv',
-                index=False, encoding='utf-8-sig')
+            region_analysis.toPandas().to_csv(REGION_ANALYSIS_CSV, index=False, encoding='utf-8-sig')
         except Exception as e:
             print(f"保存地区分析结果失败: {str(e)}")
 
@@ -318,9 +315,7 @@ class BasicSalesAnalysis:
 
         # 保存结果
         try:
-            category_analysis.toPandas().to_csv(
-                'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/results/category_analysis.csv',
-                index=False, encoding='utf-8-sig')
+            category_analysis.toPandas().to_csv(CATEGORY_ANALYSIS_CSV, index=False, encoding='utf-8-sig')
         except Exception as e:
             print(f"保存品类分析结果失败: {str(e)}")
 
@@ -364,9 +359,7 @@ class BasicSalesAnalysis:
 
         # 保存结果
         try:
-            customer_metrics.toPandas().to_csv(
-                'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/results/customer_analysis.csv',
-                index=False, encoding='utf-8-sig')
+            customer_metrics.toPandas().to_csv(CUSTOMER_ANALYSIS_CSV, index=False, encoding='utf-8-sig')
         except Exception as e:
             print(f"保存客户分析结果失败: {str(e)}")
 
@@ -403,9 +396,7 @@ class BasicSalesAnalysis:
 
         # 保存结果
         try:
-            shipping_analysis.toPandas().to_csv(
-                'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/results/shipping_analysis.csv',
-                index=False, encoding='utf-8-sig')
+            shipping_analysis.toPandas().to_csv(SHIPPING_ANALYSIS_CSV, index=False, encoding='utf-8-sig')
         except Exception as e:
             print(f"保存邮寄分析结果失败: {str(e)}")
 
@@ -473,18 +464,14 @@ def main():
     results = analyzer.run_analysis()
 
     if results:
-        print("\n所有分析结果已保存至以下目录:")
-        print("C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/results/")
-
-        # 列出生成的文件
-        results_dir = 'C:/Users/xyh/ecommerce-analysis/ecommerce-analysis/data/results'
-        if os.path.exists(results_dir):
+        print(f"\n所有分析结果已保存至以下目录: {RESULTS_DIR}")
+        if RESULTS_DIR.exists():
             print("\n生成的文件:")
-            for file in os.listdir(results_dir):
-                if file.endswith('.csv'):
-                    print(f"  - {file}")
+            for file in RESULTS_DIR.iterdir():
+                if file.suffix == '.csv':
+                    print(f"  - {file.name}")
         else:
-            print(f"警告：结果目录不存在: {results_dir}")
+            print(f"警告：结果目录不存在: {RESULTS_DIR}")
     else:
         print("分析失败，请检查错误信息")
 
